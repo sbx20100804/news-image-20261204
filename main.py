@@ -3,8 +3,9 @@
 
 Six verified stories from different regions and beats, each with a small
 icon drawn in code. Deterministic: same input, same PNG every run.
-Writes entry.png next to this script (and to /output/entry.png when that
-directory exists, as the competition harness expects).
+Writes entry.png only to the MAKEFUN_OUTPUT_DIR directory
+(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")); it never writes next
+to this script, so it works when the repository is mounted read-only.
 """
 
 import os
@@ -210,13 +211,11 @@ def main():
     d.text((W - 32, 988), "make.fun news-image-20261204",
            font=font(FONT_R, 17), fill=FAINT, anchor="ra")
 
-    out = os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                       "entry.png")
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    out = os.path.join(out_dir, "entry.png")
     img.save(out, "PNG", optimize=True)
+    os.chmod(out, 0o644)
     print(f"wrote {out} ({os.path.getsize(out)} bytes)")
-    if os.path.isdir("/output"):
-        img.save("/output/entry.png", "PNG", optimize=True)
-        print("also wrote /output/entry.png")
 
 
 if __name__ == "__main__":
